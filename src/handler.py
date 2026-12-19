@@ -14,7 +14,7 @@ import json
 import logging
 import os
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import UTC, datetime
 from typing import Any
 
 import anthropic
@@ -151,7 +151,7 @@ def query_business_data(report_type: str) -> ReportContext:
         tickets_count=tickets_count,
         tickets_by_status=tickets_by_status,
         metrics=metrics,
-        generated_at=datetime.utcnow().isoformat() + "Z",
+        generated_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
     )
 
 
@@ -235,7 +235,7 @@ def build_and_send_report(
             html_body="",
             sent_successfully=False,
             error="Failed to retrieve sender email configuration",
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
 
     # Render HTML report from template
@@ -262,7 +262,7 @@ def build_and_send_report(
             html_body="",
             sent_successfully=False,
             error=f"Template rendering failed: {exc}",
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
 
     # Build email subject
@@ -300,7 +300,7 @@ def build_and_send_report(
             html_body=html_body,
             sent_successfully=True,
             error=None,
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
 
     except ClientError as exc:
@@ -312,7 +312,7 @@ def build_and_send_report(
             html_body=html_body,
             sent_successfully=False,
             error=f"SES send failed: {exc}",
-            timestamp=datetime.utcnow().isoformat() + "Z",
+            timestamp=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         )
 
 
@@ -406,8 +406,8 @@ def lambda_handler(event: dict, context: Any) -> dict:
             ),
         }
 
-    except Exception as exc:
-        logger.exception(f"Unexpected error: {exc}")
+    except Exception:
+        logger.exception("Unexpected error")
         return {
             "statusCode": 500,
             "headers": {"Content-Type": "application/json"},

@@ -8,7 +8,7 @@ from DynamoDB within a specified time window.
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from boto3.dynamodb.conditions import Key
@@ -36,8 +36,8 @@ class DynamoDBQueryHelper:
             self.orders_table = dynamodb_resource.Table("orders")
             self.tickets_table = dynamodb_resource.Table("support_tickets")
             self.metrics_table = dynamodb_resource.Table("business_metrics")
-        except Exception as exc:
-            logger.warning(f"Could not load DynamoDB tables: {exc}")
+        except Exception:
+            logger.exception("Could not load DynamoDB tables")
 
     def get_orders_in_window(self, hours: int) -> list[dict[str, Any]]:
         """
@@ -49,7 +49,7 @@ class DynamoDBQueryHelper:
             logger.warning("Orders table not available")
             return []
 
-        cutoff_time = datetime.utcnow() - timedelta(hours=hours)
+        cutoff_time = datetime.now(UTC) - timedelta(hours=hours)
         cutoff_ts = int(cutoff_time.timestamp())
 
         try:
@@ -61,8 +61,8 @@ class DynamoDBQueryHelper:
             logger.info(f"Fetched {len(orders)} orders in last {hours} hours")
             return orders
 
-        except Exception as exc:
-            logger.error(f"Failed to query orders: {exc}")
+        except Exception:
+            logger.exception("Failed to query orders")
             return []
 
     def get_tickets_in_window(self, hours: int) -> list[dict[str, Any]]:
@@ -75,7 +75,7 @@ class DynamoDBQueryHelper:
             logger.warning("Tickets table not available")
             return []
 
-        cutoff_time = datetime.utcnow() - timedelta(hours=hours)
+        cutoff_time = datetime.now(UTC) - timedelta(hours=hours)
         cutoff_ts = int(cutoff_time.timestamp())
 
         try:
@@ -87,8 +87,8 @@ class DynamoDBQueryHelper:
             logger.info(f"Fetched {len(tickets)} tickets in last {hours} hours")
             return tickets
 
-        except Exception as exc:
-            logger.error(f"Failed to query tickets: {exc}")
+        except Exception:
+            logger.exception("Failed to query tickets")
             return []
 
     def get_metrics_in_window(self, hours: int) -> dict[str, Any]:
@@ -101,7 +101,7 @@ class DynamoDBQueryHelper:
             logger.warning("Metrics table not available")
             return {}
 
-        cutoff_time = datetime.utcnow() - timedelta(hours=hours)
+        cutoff_time = datetime.now(UTC) - timedelta(hours=hours)
         cutoff_ts = int(cutoff_time.timestamp())
 
         try:
@@ -125,6 +125,6 @@ class DynamoDBQueryHelper:
             logger.info(f"Fetched metrics with {len(metrics_items)} data points")
             return aggregated
 
-        except Exception as exc:
-            logger.error(f"Failed to query metrics: {exc}")
+        except Exception:
+            logger.exception("Failed to query metrics")
             return {}
